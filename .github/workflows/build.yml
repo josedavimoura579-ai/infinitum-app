@@ -37,7 +37,7 @@ jobs:
             .buildozer
           key: buildozer-${{ hashFiles('buildozer.spec') }}
 
-            - name: Usar o Android SDK do GitHub (estavel)
+      - name: Usar o Android SDK do GitHub (estavel)
         run: |
           sed -i "/^\[app\]/a android.sdk_path = $ANDROID_SDK_ROOT\nandroid.skip_update = True" buildozer.spec
           if [ ! -e "$ANDROID_SDK_ROOT/tools/bin/sdkmanager" ]; then
