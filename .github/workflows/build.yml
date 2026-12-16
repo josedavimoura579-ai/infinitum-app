@@ -49,7 +49,18 @@ jobs:
           grep -A2 "^\[app\]" buildozer.spec
 
       - name: Montar APK
-        run: yes | buildozer -v android debug
+        shell: bash
+        run: buildozer android debug 2>&1 | tee build.log
+
+      - name: Mostrar o fim do registro (se falhar)
+        if: failure()
+        run: grep -v "^\s*$" build.log | tail -n 80
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: registro-do-erro
+          path: build.log
 
       - uses: actions/upload-artifact@v4
         with:
