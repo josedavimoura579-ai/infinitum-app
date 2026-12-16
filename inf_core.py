@@ -8,9 +8,10 @@ from inf_common import ErroDigital, ler_config, trocar
 INICIO = "inf://portal.inf"
 
 class FalhaPagina(Exception):
-    def __init__(self, titulo, texto, perigo=False):
+    def __init__(self, titulo, texto, perigo=False, esperado=None, recebido=None, dominio=None):
         super().__init__(titulo)
         self.titulo, self.texto, self.perigo = titulo, texto, perigo
+        self.esperado, self.recebido, self.dominio = esperado, recebido, dominio
 
 
 # ---------- enderecos ----------
@@ -45,10 +46,11 @@ def achar_site(dominio):
     try:
         status, _, _ = trocar(reg["host"], reg["porta"], f"LOOKUP {dominio}",
                               esperado=reg["digital"])
-    except ErroDigital:
+    except ErroDigital as e:
         raise FalhaPagina("Registro falso bloqueado",
                           "O certificado do registro mudou. Alguem pode estar fingindo ser o "
-                          "registro da Infinitum. Nada foi aberto.", perigo=True)
+                          "registro da Infinitum. Nada foi aberto.", perigo=True,
+                          esperado=reg["digital"], recebido=e.args[0], dominio="registro")
     except OSError as e:
         raise FalhaPagina("Registro fora do ar", f"Nao consegui falar com o registro ({e}).")
     partes = status.split()
@@ -68,10 +70,11 @@ def baixar(url, cache):
         host, porta, digital = cache[dominio]
         try:
             status, corpo, _ = trocar(host, porta, url, esperado=digital)
-        except ErroDigital:
+        except ErroDigital as e:
             raise FalhaPagina("Site falso bloqueado",
                               f"O certificado de {dominio} nao bate com o registro. Alguem pode "
-                              "estar fingindo ser esse site. A pagina nao foi aberta.", perigo=True)
+                              "estar fingindo ser esse site. A pagina nao foi aberta.", perigo=True,
+                              esperado=digital, recebido=e.args[0], dominio=dominio)
         except OSError as e:
             raise FalhaPagina("Site fora do ar", f"Nao consegui abrir {dominio} ({e}).")
         if status == "OK" or status.startswith("OK "):
