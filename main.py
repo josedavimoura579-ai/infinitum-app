@@ -187,7 +187,8 @@ class Navegador(BoxLayout):
             blocos = [("h1", f.titulo), ("p", f.texto)]
             if f.perigo:
                 blocos.append(("aviso", "Por seguranca, esta pagina foi bloqueada."))
-            Clock.schedule_once(lambda dt: self.mostrar(numero, url, f.titulo, blocos,
+            titulo = f.titulo  # o Python apaga `f` no fim do except
+            Clock.schedule_once(lambda dt: self.mostrar(numero, url, titulo, blocos,
                                                         estilo, novo, {}))
 
     # --- desenho ---
@@ -296,7 +297,8 @@ class Navegador(BoxLayout):
             try:
                 tipo, corpo, _ = baixar(url, dict(cache))
             except FalhaPagina as f:
-                Clock.schedule_once(lambda dt: setattr(aviso, "text", f"[imagem] {desc}: {f.titulo}"))
+                msg = f"[imagem] {desc}: {f.titulo}"
+                Clock.schedule_once(lambda dt: setattr(aviso, "text", msg))
                 return
             if tipo not in TIPOS_IMAGEM:
                 return
@@ -368,7 +370,8 @@ class Configuracao(Popup):
             try:
                 _, _, digital = trocar(host, int(porta), "LOOKUP teste.inf")
             except Exception as e:
-                Clock.schedule_once(lambda dt: setattr(self.info, "text", f"Nao consegui: {e}"))
+                msg = f"Nao consegui: {e}"
+                Clock.schedule_once(lambda dt: setattr(self.info, "text", msg))
                 return
 
             def ok(dt):
