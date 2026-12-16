@@ -16,7 +16,7 @@ jobs:
         with:
           python-version: "3.11"
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "17"
@@ -36,6 +36,12 @@ jobs:
             ~/.buildozer
             .buildozer
           key: buildozer-${{ hashFiles('buildozer.spec') }}
+
+      - name: Usar o Android SDK do GitHub (estavel)
+        run: |
+          sed -i "/^\[app\]/a android.sdk_path = $ANDROID_SDK_ROOT\nandroid.skip_update = True" buildozer.spec
+          ls $ANDROID_SDK_ROOT/build-tools $ANDROID_SDK_ROOT/platforms
+          grep -A2 "^\[app\]" buildozer.spec
 
       - name: Montar APK
         run: yes | buildozer -v android debug
